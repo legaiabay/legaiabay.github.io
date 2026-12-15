@@ -1,0 +1,67 @@
+:root {
+  /* console chrome palette */
+  --bg: #e9eaee;
+  --bg-2: #f4f5f8;
+  --grid-line: rgba(40, 45, 70, 0.045);
+  --tile: #ffffff;
+  --tile-border: #d9dbe3;
+  --tile-empty: #c7c9d2;
+  --tile-empty-inner: #b4b7c2;
+  --text: #2a2c35;
+  --muted: #6c6f7d;
+  --faint: #9a9dab;
+
+  /* console blue */
+  --wii-blue: #12a7e8;
+  --wii-blue-deep: #0b87c4;
+  --glow: rgba(18, 167, 232, 0.55);
+
+  /* Channel accents */
+  --acc-sqli: #3b82f6;
+  --acc-xss: #f97316;
+  --acc-idor: #a855f7;
+  --acc-cmd: #22c55e;
+  --acc-trav: #14b8a6;
+
+  /* Semantic */
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --safe: #22c55e;
+  --safe-soft: rgba(34, 197, 94, 0.14);
+  --warn: #f59e0b;
+
+  /* Editor (dark, matches prism-tomorrow) */
+  --editor-bg: #2d2d2d;
+  --editor-bg-2: #252526;
+  --editor-head: #1f1f22;
+  --editor-text: #ccc;
+  --editor-gutter: #6a6a6a;
+  --editor-line-hl: rgba(255, 255, 255, 0.06);
+
+  /* Shape */
+  --r-tile: 16px;
+  --r-card: 14px;
+  --r-chip: 999px;
+  --r-btn: 12px;
+
+  /* Shadow */
+  --sh-tile: 0 2px 6px rgba(30, 35, 60, 0.10), 0 1px 2px rgba(30, 35, 60, 0.08);
+  --sh-tile-hover: 0 10px 30px rgba(30, 35, 60, 0.20), 0 2px 8px rgba(30, 35, 60, 0.12);
+  --sh-card: 0 8px 30px rgba(20, 24, 45, 0.16);
+  --sh-pop: 0 12px 40px rgba(20, 24, 45, 0.28);
+
+  /* Type */
+  --font: 'Nunito', ui-rounded, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono: 'SFMono-Regular', ui-monospace, 'Cascadia Code', 'Consolas', 'Menlo', monospace;
+
+  /* Motion */
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --t-fast: 120ms;
+  --t-med: 220ms;
+
+  /* Layout */
+  --topbar-h: 64px;
+  --bottombar-h: 76px;
+  --strip-h: 92px;
+}

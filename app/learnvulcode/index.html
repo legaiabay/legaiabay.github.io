@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>LearnVulCode — Learn Code Vulnerabilities</title>
+  <meta name="description" content="An interactive gallery of common code vulnerabilities and real-world CVEs: watch how each exploit works, side by side with its fix." />
+  <meta name="theme-color" content="#e9eaee" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2312a7e8'/%3E%3Cellipse cx='12' cy='7' rx='6' ry='2.4' fill='none' stroke='white' stroke-width='1.6'/%3E%3Cpath d='M6 7v10c0 1.3 2.7 2.4 6 2.4s6-1.1 6-2.4V7' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/fonts.css" />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/home.css" />
+  <link rel="stylesheet" href="./css/example.css" />
+  <link rel="stylesheet" href="./vendor/prism-tomorrow.min.css" />
+</head>
+<body>
+
+  <!-- ===== Boot / welcome notice (always shown; reassures nothing is executed) ===== -->
+  <div id="boot" class="boot" role="dialog" aria-modal="true" aria-label="About this site">
+    <div class="boot-inner">
+      <div class="boot-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.8v5.4c0 4.3 2.9 7.6 7 9.3 4.1-1.7 7-5 7-9.3V5.8z"/><path d="m9 11.8 2.2 2.2 4-4.2"/></svg>
+      </div>
+      <h1>Safe to explore</h1>
+      <p>LearnVulCode shows how real vulnerabilities work — <strong>without running any of them</strong>.</p>
+      <p class="boot-sub">Every vulnerable snippet is display-only, and every exploit output is a harmless client-side simulation. No code is executed on a server, and nothing here can harm your device.</p>
+      <button id="boot-continue" class="boot-btn">Start exploring</button>
+      <div class="boot-footer">LearnVulCode · An original interactive learning experience · Educational use only</div>
+    </div>
+  </div>
+
+  <!-- ===== App ===== -->
+  <div id="app" class="app" aria-hidden="true">
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <!-- HOME VIEW -->
+    <section id="home-view" class="view home-view" aria-label="Channel menu">
+      <main class="home-main">
+        <div class="home-inner">
+          <div class="home-intro">
+            <h1 class="home-title">Learn<b>Vul</b>Code</h1>
+            <p class="home-desc">An interactive gallery of common code vulnerabilities and real-world CVEs. Open a channel to watch how each exploit works — side by side with its fix.</p>
+          </div>
+          <div class="group-switch" role="tablist" aria-label="Channel group">
+            <button class="group-tab active" data-group="classes" role="tab">Vulnerability Classes</button>
+            <button class="group-tab" data-group="cve" role="tab">Real-world CVEs</button>
+          </div>
+          <div class="pager">
+            <button id="page-prev" class="page-arrow" aria-label="Previous page" title="Previous page">
+              <svg viewBox="0 0 24 36" aria-hidden="true"><path d="M20 2 L4 18 L20 34 Z"/></svg>
+            </button>
+            <div id="channel-grid" class="channel-grid" role="list" aria-label="Channels"></div>
+            <button id="page-next" class="page-arrow" aria-label="Next page" title="Next page">
+              <svg viewBox="0 0 24 36" aria-hidden="true"><path d="M4 2 L20 18 L4 34 Z"/></svg>
+            </button>
+          </div>
+          <div class="page-dots" id="page-dots"></div>
+        </div>
+      </main>
+
+      <footer class="wii-bottombar">
+        <button id="wii-btn" class="wii-btn" aria-label="Open settings" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03z"/></svg>
+        </button>
+        <div class="bottom-hint">Arrow keys to navigate · Enter to open · Esc to go back</div>
+        <div class="search-wrap" id="search-wrap">
+          <input id="search-input" type="search" placeholder="Search vulnerabilities / CVEs…" aria-label="Search channels" autocomplete="off" />
+          <button id="search-btn" class="wii-btn" aria-label="Search channels" title="Search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- EXAMPLE VIEW -->
+    <section id="example-view" class="view example-view" aria-label="Vulnerability example" hidden>
+      <header class="ex-header">
+        <button id="back-btn" class="icon-btn" aria-label="Back to channel menu" title="Back (Esc)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <div class="ex-title-wrap">
+          <span id="ex-icon" class="ex-icon" aria-hidden="true"></span>
+          <h1 id="ex-title">Channel</h1>
+          <span id="ex-cwe" class="badge">CWE</span>
+          <span id="ex-severity" class="badge">SEV</span>
+        </div>
+      </header>
+
+      <div class="ex-scroll">
+        <p id="ex-desc" class="ex-desc"></p>
+
+        <!-- CVE brief (meta) sits right under the description -->
+        <div class="cve-brief">
+          <div class="cve-meta">
+            <span class="cve-meta-item"><b>Product</b><span id="cve-product"></span></span>
+            <span class="cve-meta-item"><b>Affected</b><span id="cve-affected"></span></span>
+            <span class="cve-meta-item"><b>Year</b><span id="cve-year"></span></span>
+            <span class="cve-meta-item"><b>CVSS</b><span id="cve-cvss"></span></span>
+          </div>
+          <div class="cve-refs" id="cve-refs"></div>
+        </div>
+
+        <!-- Replay controls -->
+        <div class="replay-bar">
+          <button id="replay-play" class="btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M7 4.5v15l12-7.5z"/></svg>PLAY ATTACK REPLAY
+          </button>
+          <div class="replay-steps" id="replay-steps" aria-hidden="true"></div>
+          <div class="replay-controls">
+            <button id="replay-prev" aria-label="Previous step" title="Previous step"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 5 9 12l8 7z"/><rect x="5.5" y="5" width="2.2" height="14" rx="1"/></svg></button>
+            <button id="replay-pause" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg></button>
+            <button id="replay-next" aria-label="Next step" title="Next step"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l8 7-8 7z"/><rect x="16.3" y="5" width="2.2" height="14" rx="1"/></svg></button>
+            <button id="replay-restart" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/></svg></button>
+          </div>
+        </div>
+        <div id="replay-callout" class="replay-callout" aria-live="polite"></div>
+
+        <!-- CVE flexible layout (replay chain + fix) -->
+        <div class="cve-stage" id="cve-stage" aria-live="polite"></div>
+        <div class="cve-fix" id="cve-fix">
+          <div class="cve-fix-title" id="cve-fix-title"></div>
+          <pre class="code cve-fix-code" id="cve-fix-code"></pre>
+          <div class="cve-fix-summary" id="cve-fix-summary"></div>
+        </div>
+
+        <!-- Editor toolbar -->
+        <div class="editors-toolbar">
+          <div class="lang-tabs" id="lang-tabs" role="tablist" aria-label="Example language"></div>
+          <button id="diff-toggle" class="chip" aria-pressed="false" title="Highlight changed lines">Show diff</button>
+        </div>
+
+        <!-- Mobile editor tabs -->
+        <div class="editor-tabs" id="editor-tabs" role="tablist" aria-label="Editor view">
+          <button data-tab="vuln" class="active" role="tab">VULNERABLE</button>
+          <button data-tab="patch" role="tab">PATCHED</button>
+        </div>
+
+        <!-- Editors -->
+        <div class="editors" id="editors" data-tab="vuln">
+          <div class="editor-col" id="editor-vuln">
+            <div class="editor-head vuln">VULNERABLE <span class="dot"></span><span class="lang">PHP</span></div>
+            <div class="editor-body"><pre class="code language-php" id="code-vuln"></pre></div>
+            <div class="output-panel" id="out-vuln"></div>
+          </div>
+          <div class="editor-divider" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12z"/></svg>
+          </div>
+          <div class="editor-col" id="editor-patch">
+            <div class="editor-head patch">PATCHED <span class="dot"></span><span class="lang">PHP</span></div>
+            <div class="editor-body"><pre class="code language-php" id="code-patch"></pre></div>
+            <div class="output-panel" id="out-patch"></div>
+          </div>
+        </div>
+
+        <!-- Payload anatomy -->
+        <div class="anatomy" id="anatomy">
+          <div class="anatomy-label">PAYLOAD ANATOMY — hover or tap each segment</div>
+          <div class="anatomy-payload" id="anatomy-payload"></div>
+          <div class="anatomy-callout" id="anatomy-callout"></div>
+        </div>
+      </div>
+
+      <!-- Channel strip dock -->
+      <footer class="strip-dock">
+        <button class="strip-arrow left" id="strip-left" aria-label="Scroll channels left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button>
+        <div class="strip" id="strip" role="tablist" aria-label="Switch channel"></div>
+        <button class="strip-arrow right" id="strip-right" aria-label="Scroll channels right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg></button>
+      </footer>
+    </section>
+  </div>
+
+  <!-- ===== Settings overlay ===== -->
+  <div id="settings" class="overlay" hidden>
+    <div class="overlay-card" role="dialog" aria-modal="true" aria-label="Settings">
+      <h2>Options</h2>
+      <p class="overlay-sub">LearnVulCode settings · educational use only</p>
+
+      <div class="setting-row">
+        <div><div class="setting-label">Background Music</div><div class="setting-desc">Original ambient loop (off by default)</div></div>
+        <label class="switch"><input type="checkbox" id="set-music" /><span class="track"></span><span class="knob"></span></label>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Sound Effects</div><div class="setting-desc">Hover, select, and replay cues</div></div>
+        <label class="switch"><input type="checkbox" id="set-sfx" /><span class="track"></span><span class="knob"></span></label>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Hand Cursor</div><div class="setting-desc">Use the hand pointer</div></div>
+        <label class="switch"><input type="checkbox" id="set-cursor" /><span class="track"></span><span class="knob"></span></label>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Animations</div><div class="setting-desc">Channel zoom, entrance &amp; transitions</div></div>
+        <label class="switch"><input type="checkbox" id="set-motion" /><span class="track"></span><span class="knob"></span></label>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Volume</div><div class="setting-desc">Master level</div></div>
+        <input type="range" id="set-vol" min="0" max="1" step="0.05" aria-label="Master volume" />
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Safety Warning</div><div class="setting-desc">Show the boot screen again</div></div>
+        <button id="set-boot" class="btn-ghost">Replay</button>
+      </div>
+
+      <div class="overlay-actions">
+        <button id="settings-close" class="btn-primary">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FX layer for launch zoom clones ===== -->
+  <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+  <!-- ===== Scripts (vendor first, then app) ===== -->
+  <script src="./vendor/gsap.min.js"></script>
+  <script src="./vendor/Flip.min.js"></script>
+  <script src="./vendor/prism.bundle.js" data-manual></script>
+  <script src="./js/icons.js"></script>
+  <script src="./js/data/channels.js"></script>
+  <script src="./js/data/variants.js"></script>
+  <script src="./js/data/cves.js"></script>
+  <script src="./js/data/cves-extra.js"></script>
+  <script src="./js/cve.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/example.js"></script>
+  <script src="./js/replay.js"></script>
+  <script src="./js/home.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>
