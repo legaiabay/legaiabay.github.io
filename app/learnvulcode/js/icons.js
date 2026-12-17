@@ -24,6 +24,8 @@ window.LVC = window.LVC || {};
     clock: s('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
     braces: s('<path d="M8 4c-2 0-2.5 1-2.5 2.5S6 9 4.5 9.5C6 10 5.5 11 5.5 12.5S6 16 8 16"/><path d="M16 4c2 0 2.5 1 2.5 2.5S18 9 19.5 9.5C18 10 18.5 11 18.5 12.5S18 16 16 16" transform="translate(0 2)"/>'),
     redirect: s('<path d="M4 7h9a5 5 0 0 1 5 5v0a5 5 0 0 1-5 5H8"/><path d="m11 14-3 3 3 3"/><path d="M4 7l3-3M4 7l3 3"/>'),
+    key: s('<circle cx="8" cy="14" r="4.5"/><path d="m11.2 10.8 8-8"/><path d="m16 6 2.5 2.5"/><path d="m13.5 8.5 2 2"/>'),
+    lock: s('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
 
     /* ---- UI icons ---- */
     back: s('<path d="M15 5l-7 7 7 7"/>'),

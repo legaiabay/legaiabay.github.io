@@ -1100,6 +1100,91 @@ echo json_encode($private_data);`,
       { kind: 'safe', text: 'evil.test receives no Allow-Origin header; the browser blocks the read.' }
     ],
     fixSummary: 'Allowlist trusted origins; never reflect arbitrary Origin with Allow-Credentials:true.'
+  },
+
+  /* ============================ 17. BRUTE FORCE ============================ */
+  {
+    id: 'brute',
+    name: 'Brute Force / Credential Stuffing',
+    short: 'BruteForce',
+    cwe: 'CWE-307',
+    severity: 'HIGH',
+    accent: '#fb7185',
+    icon: 'key',
+    banner: 'brute',
+    tagline: 'Unlimited guesses, one weak password.',
+    description:
+      "Brute Force / credential stuffing abuses authentication that allows unlimited attempts. Automated tools try " +
+      "wordlists or leaked credential pairs until a weak password matches; without rate limiting, lockout, or MFA, " +
+      "the account falls.",
+    language: 'php',
+    vulnerable:
+`<?php
+// login.php — unlimited attempts, no lockout
+$user = $_POST['user'];
+$pass = $_POST['pass'];
+$stmt = $conn->prepare("SELECT id, hash FROM users WHERE user = ?");
+$stmt->bind_param("s", $user);
+$stmt->execute();
+$row = $stmt->get_result()->fetch_assoc();
+if ($row && password_verify($pass, $row['hash'])) {
+    $_SESSION['uid'] = $row['id'];
+    echo "Welcome";
+} else {
+    echo "Invalid credentials";   // attacker can retry forever
+}`,
+    patched:
+`<?php
+// login.php — rate limit + lockout per account/IP
+$key = 'login:' . $_POST['user'] . ':' . $_SERVER['REMOTE_ADDR'];
+$tries = (int) $cache->get($key);
+if ($tries >= 5) { http_response_code(429); exit("Too many attempts. Try later."); }
+$stmt = $conn->prepare("SELECT id, hash FROM users WHERE user = ?");
+$stmt->bind_param("s", $_POST['user']);
+$stmt->execute();
+$row = $stmt->get_result()->fetch_assoc();
+if ($row && password_verify($_POST['pass'], $row['hash'])) {
+    $cache->delete($key);
+    $_SESSION['uid'] = $row['id'];
+    echo "Welcome";
+} else {
+    $cache->set($key, $tries + 1, 900);
+    echo "Invalid credentials";
+}`,
+    sourceLines: [3],
+    sinkLines: [8, 12],
+    fixLines: [2, 3, 4, 14],
+    payload: 'hydra -l admin -P rockyou.txt target http-post-form',
+    inputLabel: 'pass',
+    inputValue: 'wordlist loop (rockyou.txt)',
+    anatomy: [
+      { text: '-l admin', label: 'Target account', desc: 'A known or guessed username to attack.', color: '#f59e0b' },
+      { text: '-P rockyou.txt', label: 'Wordlist', desc: 'Thousands of candidate passwords tried automatically.', color: '#ef4444' },
+      { text: 'http-post-form', label: 'Automated retry', desc: 'The tool posts login attempts as fast as the server allows — no limit stops it.', color: '#a855f7' }
+    ],
+    outputVuln: {
+      kind: 'terminal',
+      caption: 'Automated wordlist against /login.php (no rate limit)',
+      lines: ['pass=password   → Invalid credentials', 'pass=123456     → Invalid credentials', 'pass=qwerty     → Invalid credentials', 'pass=admin123   → Welcome (session set)'],
+      note: 'The weak password falls after a few guesses; nothing throttled or locked the account.'
+    },
+    outputPatched: {
+      kind: 'http',
+      caption: 'After 5 failed attempts for this account/IP',
+      status: 429,
+      statusText: 'Too Many Requests',
+      body: 'Too many attempts. Try later.',
+      note: 'Rate limit + lockout stops the wordlist; the attacker is throttled.'
+    },
+    replay: [
+      { kind: 'source', text: 'The login endpoint accepts unlimited POST attempts with no throttle.' },
+      { kind: 'inject', text: 'An attacker scripts a wordlist (or leaked credential pairs) against the form.' },
+      { kind: 'break', text: 'No rate limit, lockout, delay, or CAPTCHA — every guess is processed at full speed.' },
+      { kind: 'leak', text: 'A weak password matches; the attacker gets a valid session.' },
+      { kind: 'patch', text: 'Count failures per account/IP; lock out (429) after a threshold and reset on success.' },
+      { kind: 'safe', text: 'After 5 failures the endpoint returns 429; the wordlist is throttled.' }
+    ],
+    fixSummary: 'Rate-limit + lockout per account/IP, add delay/CAPTCHA, enforce strong passwords and MFA.'
   }
 ];
 

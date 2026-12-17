@@ -10,7 +10,8 @@ LVC.LANG_META = {
   javascript: { label: 'JAVASCRIPT', grammar: 'javascript' },
   node:       { label: 'NODE.JS',    grammar: 'javascript' },
   py:         { label: 'PYTHON',     grammar: 'python' },
-  go:         { label: 'GO',         grammar: 'go' }
+  go:         { label: 'GO',         grammar: 'go' },
+  bash:       { label: 'BASH',       grammar: 'bash' }
 };
 
 LVC.variants = {
@@ -793,6 +794,82 @@ func api(w http.ResponseWriter, r *http.Request) {
   }
 };
 
+/* Brute force variants */
+LVC.variants.brute = {
+  node: {
+    vulnerable:
+`// login.js — unlimited attempts
+app.post('/login', (req, res) => {
+  const user = users.find(u => u.name === req.body.user);
+  if (user && bcrypt.compareSync(req.body.pass, user.hash)) {
+    req.session.uid = user.id; res.send('Welcome');
+  } else res.send('Invalid credentials');
+});`,
+    patched:
+`// login.js — rate limit (express-rate-limit) + lockout
+const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 5 });
+app.post('/login', limiter, (req, res) => {
+  const user = users.find(u => u.name === req.body.user);
+  if (user && bcrypt.compareSync(req.body.pass, user.hash)) {
+    req.session.uid = user.id; res.send('Welcome');
+  } else res.status(401).send('Invalid credentials');
+});`,
+    sourceLines: [3], sinkLines: [3, 5], fixLines: [1, 2]
+  },
+  py: {
+    vulnerable:
+`# login.py — unlimited attempts
+@app.route('/login', methods=['POST'])
+def login():
+    user = User.query.filter_by(name=request.form['user']).first()
+    if user and check_password_hash(user.hash, request.form['pass']):
+        session['uid'] = user.id
+        return 'Welcome'
+    return 'Invalid credentials'`,
+    patched:
+`# login.py — Flask-Limiter caps attempts
+@app.route('/login', methods=['POST'])
+@limiter.limit('5 per 15 minutes')
+def login():
+    user = User.query.filter_by(name=request.form['user']).first()
+    if user and check_password_hash(user.hash, request.form['pass']):
+        session['uid'] = user.id
+        return 'Welcome'
+    return 'Invalid credentials'`,
+    sourceLines: [4], sinkLines: [4, 7], fixLines: [2]
+  }
+};
+LVC.goVariants.brute = {
+  go: {
+    vulnerable:
+`// login.go — unlimited attempts
+func login(w http.ResponseWriter, r *http.Request) {
+    u := findUser(r.FormValue("user"))
+    if u != nil && bcrypt.CompareHashAndPassword([]byte(u.Hash), []byte(r.FormValue("pass"))) == nil {
+        setSession(w, u.ID)
+        fmt.Fprint(w, "Welcome")
+    } else {
+        fmt.Fprint(w, "Invalid credentials")
+    }
+}`,
+    patched:
+`// login.go — per-IP/account rate limit + lockout
+func login(w http.ResponseWriter, r *http.Request) {
+    if !allowAttempt(r.RemoteAddr, r.FormValue("user")) {
+        http.Error(w, "Too many attempts", 429); return
+    }
+    u := findUser(r.FormValue("user"))
+    if u != nil && bcrypt.CompareHashAndPassword([]byte(u.Hash), []byte(r.FormValue("pass"))) == nil {
+        setSession(w, u.ID); fmt.Fprint(w, "Welcome")
+    } else {
+        recordFailure(r.RemoteAddr, r.FormValue("user"))
+        fmt.Fprint(w, "Invalid credentials")
+    }
+}`,
+    sourceLines: [3], sinkLines: [3, 7], fixLines: [2, 3, 9]
+  }
+};
+
 /* Attach variants + language list to each channel */
 LVC.channels.forEach(function (ch) {
   ch.alt = Object.assign({}, LVC.variants[ch.id] || {}, LVC.goVariants[ch.id] || {});
@@ -801,7 +878,7 @@ LVC.channels.forEach(function (ch) {
 
 /* Resolve the active code example for a channel + language key */
 LVC.exampleFor = function (ch, lang) {
-  var meta = LVC.LANG_META[lang] || LVC.LANG_META[ch.language];
+  var meta = LVC.LANG_META[lang] || LVC.LANG_META[ch.language] || { label: String(lang).toUpperCase(), grammar: lang };
   if (lang === ch.language) {
     return { vulnerable: ch.vulnerable, patched: ch.patched, sourceLines: ch.sourceLines, sinkLines: ch.sinkLines, fixLines: ch.fixLines, grammar: meta.grammar, label: meta.label };
   }

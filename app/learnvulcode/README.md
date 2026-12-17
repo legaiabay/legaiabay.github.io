@@ -1,6 +1,6 @@
 # LearnVulCode
 
-Website edukasi untuk mempelajari code vulnerabilities/exploit dengan UI terinspirasi **console home menu** (channel grid, zoom launch, page arrows). Menampilkan **16 kelas vulnerability** + **27 CVE real-world**, masing-masing dengan animasi cara kerja exploit dan cara fix-nya.
+Website edukasi untuk mempelajari code vulnerabilities/exploit dengan UI terinspirasi **console home menu** (channel grid, zoom launch, page arrows). Menampilkan **35 kelas vulnerability** + **27 CVE real-world**, masing-masing dengan animasi cara kerja exploit dan cara fix-nya.
 
 Fokus v1: **menampilkan cara kerja exploit dan contohnya** — bukan lab interaktif. Pengunjung menonton replay exploit, membaca kode vulnerable vs patched (multi-bahasa), dan melihat efek konkretnya. **Tidak ada vulnerable code yang benar-benar dijalankan** — semua snippet display-only, semua output simulasi client-side.
 
@@ -10,7 +10,7 @@ Fokus v1: **menampilkan cara kerja exploit dan contohnya** — bukan lab interak
 
 ## 1. Scope v1
 
-### 16 Kelas Vulnerability
+### 35 Kelas Vulnerability (urut popularitas)
 
 | # | Channel | CWE | Severity* | Accent | Skenario Contoh |
 |---|---------|-----|-----------|--------|-----------------|
@@ -30,15 +30,42 @@ Fokus v1: **menampilkan cara kerja exploit dan contohnya** — bukan lab interak
 | 14 | Prototype Pollution | CWE-1321 | High | #eab308 | `__proto__` merge (JavaScript) |
 | 15 | Open Redirect | CWE-601 | Medium | #f472b6 | `Location:` user URL |
 | 16 | CORS Misconfiguration | CWE-942 | High | #c084fc | Reflected Origin + credentials |
+| 17 | Brute Force / Credential Stuffing | CWE-307 | High | #fb7185 | Login unlimited attempts → wordlist |
+| 18 | NoSQL Injection | CWE-943 | High | #fb923c | Mongo `$ne` operator → auth bypass |
+| 19 | SSTI | CWE-1336 | Critical | #e879f9 | `{{7*7}}` template eval → RCE |
+| 20 | LDAP Injection | CWE-90 | High | #22d3ee | filter metachar → always-true |
+| 21 | LFI/RFI | CWE-98 | Critical | #f43f5e | `include(php://input)` → RCE |
+| 22 | CRLF / Header Injection | CWE-113 | Medium | #a3e635 | `\r\n` → injected header |
+| 23 | JWT / Session Flaws | CWE-347 | High | #fbbf24 | `alg=none` → forged token |
+| 24 | Insecure Password Reset | CWE-640 | High | #db2777 | predictable token → takeover |
+| 25 | Cryptographic Failures | CWE-327 | High | #94a3b8 | MD5 unsalted → crack |
+| 26 | Type Juggling / Magic Hashes | CWE-697 | Medium | #65a30d | `0e… == 0e…` → bypass |
+| 27 | Privilege Escalation | CWE-285 | High | #dc2626 | auth-only admin endpoint |
+| 28 | Clickjacking | CWE-1021 | Medium | #60a5fa | transparent iframe overlay |
+| 29 | Security Misconfiguration | CWE-16 | High | #d97706 | debug + `.env`/`.git` exposed |
+| 30 | Business Logic Flaws | CWE-840 | High | #10b981 | negative qty/price |
+| 31 | ReDoS | CWE-1333 | Medium | #e11d48 | `(a+)+` catastrophic backtrack |
+| 32 | Hardcoded Secrets / Supply Chain | CWE-798 | High | #8b5cf6 | key in repo/history |
+| 33 | OAuth / SSO Misconfig | CWE-287 | High | #0891b2 | open redirect_uri, no state |
+| 34 | Web Cache Poisoning | CWE-444 | Medium | #0d9488 | unkeyed header → poisoned cache |
+| 35 | Subdomain Takeover | CWE-1390 | Medium | #64748b | dangling CNAME claimed |
+
+**Urutan = popularitas** (rank `pop`, 1 = paling umum/populer): SQLi, XSS, IDOR, Misconfig, CSRF, BruteForce, Crypto, SSRF, Traversal, CmdInj, Upload, XXE, Deser, MassAssign, Race, Clickjack, Redirect, CORS, JWT, SSTI, NoSQLi, Logic, PrivEsc, Reset, LFI, CRLF, LDAP, Juggling, ReDoS, Secrets, OAuth, Cache, Takeover, Smuggling, Proto. Sort di `channels-extra.js`.
 
 \* Severity ilustratif untuk edukasi; nilai nyata tergantung konteks.
 
-### 27 CVE Real-world (urut terbaru→terlama)
+### 33 CVE Real-world (urut terbaru→terlama)
 
 Group terpisah, dipilih lewat **group switcher** di home. Layout **fleksibel**: brief CVE → flowchart replay horizontal → panel "The Fix" (tidak wajib 2 editor). Sort `year desc` (tiebreak CVE id desc).
 
 | id | CVE | Tahun | Produk | Mechanism |
 |----|-----|-------|--------|-----------|
+| wsus | CVE-2025-59287 | 2025 | WSUS | unsafe SOAP deserialization → SYSTEM RCE |
+| toolshell | CVE-2025-53770 | 2025 | SharePoint | ToolShell ViewState deserialization + auth spoof → RCE |
+| erlangssh | CVE-2025-32433 | 2025 | Erlang/OTP SSH | pre-auth channel message flaw → RCE |
+| tomcat | CVE-2025-24813 | 2025 | Tomcat | partial PUT path equivalence → JSP webshell |
+| ingress | CVE-2025-1974 | 2025 | ingress-nginx | IngressNightmare admission config injection → cluster RCE |
+| ivanti | CVE-2025-0282 | 2025 | Ivanti Connect Secure | pre-auth stack overflow → RCE |
 | php2shell | CVE-2024-4577 | 2024 | PHP CGI Windows | Best-Fit soft-hyphen → argument injection → RCE |
 | xz | CVE-2024-3094 | 2024 | xz / liblzma | supply-chain backdoor → IFUNC hook → sshd RCE |
 | activemq | CVE-2023-46604 | 2023 | ActiveMQ | OpenWire marshalling → remote Spring XML → RCE |
@@ -68,6 +95,9 @@ Group terpisah, dipilih lewat **group switcher** di home. Layout **fleksibel**: 
 | heartbleed | CVE-2014-0160 | 2014 | OpenSSL | heartbeat length over-read → memory leak |
 
 \* node2shell = library vuln tanpa CVE formal (cf. CVE-2021-21315); dilabel jujur di badge.
+
+Batch: 1 = 6 (2014–2024), 2 = 21 (2016–2024), 3/recent = 6 (2025: ivanti, ingress, tomcat, erlangssh, toolshell, wsus).
+**Catatan:** CVE 2026 tidak dapat diverifikasi dari environment ini (feed live CISA/NVD terblokir); batch terbaru terverifikasi = 2025. Daftar CVE 2026 dari sumber tepercaya bisa ditambahkan ke `cves-recent.js`.
 
 ### Dua View
 
@@ -133,10 +163,12 @@ learnvulcode/
 │   ├── cve.js            # CVE brief / flowchart / fix renderer
 │   ├── main.js           # boot, view switch, launch zoom, settings, routing, group
 │   └── data/
-│       ├── channels.js   # 16 kelas (kode PHP/JS, payload, anatomy, output, replay)
+│       ├── channels.js   # 17 kelas awal (kode PHP/JS, payload, anatomy, output, replay)
+│       ├── channels-extra.js # 18 kelas tambahan + popularity rank + sort
 │       ├── variants.js   # varian Node.js + Python + Go + LVC.exampleFor
 │       ├── cves.js       # CVE batch 1 (6)
-│       └── cves-extra.js # CVE batch 2 (21) + sort newest-first
+│       ├── cves-extra.js # CVE batch 2 (21) + sort newest-first
+│       └── cves-recent.js # CVE batch 3 (6, 2025) + re-sort
 ├── assets/cursor.svg     # hand pointer dengan telunjuk
 └── vendor/               # gsap.min.js, Flip.min.js, prism.bundle.js, prism-tomorrow.min.css, fonts/
 ```
@@ -170,7 +202,7 @@ learnvulcode/
 - **Tile CRT cembung**: `border-radius: 16px/20px` + overlay kaca `.tile::before` (highlight atas + vignette tepi + inset shadow).
 - **Tile CVE**: meta **tahun · CVSS** di bawah nama; badge severity.
 - **Mobile tile**: aspect 1/1, nama clamp 2 baris, badge jadi overlay pojok banner, scene scale 0.62 → animasi banner tetap kelihatan.
-- **Animated banner unik per tile** (scene SVG/CSS loop): SQLi leak rows + typing payload; XSS alert pop; IDOR card flip + unlock; CmdInj terminal inject; Traversal `../` climb; CSRF forged transfer; SSRF metadata fetch; XXE entity resolve; Deser unserialize→RCE; Upload webshell; MassAssign is_admin flip; Race double-spend; Smuggling CL/TE; Proto taint; Redirect app→evil; CORS reflected ACAO. CVE: motif 3 tahap `.cv-src→.cv-mid→.cv-out`.
+- **Animated banner unik per tile** (scene SVG/CSS loop): SQLi leak rows + typing payload; XSS alert pop; IDOR card flip + unlock; CmdInj terminal inject; Traversal `../` climb; CSRF forged transfer; SSRF metadata fetch; XXE entity resolve; Deser unserialize→RCE; Upload webshell; MassAssign is_admin flip; Race double-spend; Smuggling CL/TE; Proto taint; Redirect app→evil; CORS reflected ACAO; Brute Force wordlist scroll + lock shake + "cracked". 18 kelas baru pakai **motif 3-tahap** (`.cv-src→.cv-mid→.cv-out`, bahasa visual sama dengan tile CVE); teks motif di-escape supaya tidak menjadi elemen HTML asli (mis. `<iframe>` pada motif Clickjacking). CVE: motif 3 tahap juga.
 - **Hover**: scale + glow accent + SFX blip. **Klik tile** → zoom launch → Example.
 - **Settings** (gear kiri bawah): Music, SFX, Hand Cursor, **Animations (default ON)**, volume, replay boot. Persist localStorage.
 - **Hand cursor** SVG (telunjuk jelas, hotspot 14,2): opsional default OFF.
@@ -181,7 +213,7 @@ learnvulcode/
 ### 4.3 Example Page (classic)
 
 - **Dua mock editor** side-by-side: VULNERABLE (merah) / PATCHED (hijau); Prism highlight; font 11.5px (11 mobile) + **soft-wrap** → tanpa scroll horizontal.
-- **Multi-language tabs** (toolbar): **PHP / Node.js / Python / Go** per channel (`variants.js`, `LVC.exampleFor`). Go di 12 channel; XXE & Deser tanpa Go (stdlib aman by default); Smuggling & Proto JS-only. Switch re-render kode + highlight + reset replay; label editor dinamis.
+- **Multi-language tabs** (toolbar): **PHP / Node.js / Python / Go** untuk 12 kelas awal (`variants.js`, `LVC.exampleFor`); 18 kelas baru = PHP / Node / Python (Subdomain Takeover = BASH-only, karena DNS/config). XXE & Deser tanpa Go; Smuggling & Proto JS-only. Switch re-render kode + highlight + reset replay; label editor dinamis.
 - **Diff toggle** (toolbar kanan-atas): highlight baris berubah, dim unchanged.
 - **Description** + CWE + severity badge.
 - **Attack Replay**: PLAY → highlight source → inject → break → leak (output bocor) → patch → safe (output aman); step dots + pause/next/prev/restart; bisa di-skip (konten statis tetap terbaca).
@@ -234,7 +266,7 @@ learnvulcode/
 - [x] Setup struktur + vendor lokal (GSAP/Flip/Prism/Nunito) + `.nojekyll`
 - [x] Boot welcome notice (always-on, unlock audio)
 - [x] Home: grid + paging horizontal + arrow/dots + search lintas grup + group switcher + tile CRT + mobile tile
-- [x] Scene animasi unik 16 kelas + 27 CVE
+- [x] Scene animasi unik 35 kelas + 33 CVE
 - [x] Launch zoom proporsional + back reverse zoom
 - [x] Example classic: editor multi-language (PHP/Node/Python/Go), diff, replay, anatomy, output, strip, back
 - [x] Grup CVE: brief + flowchart horizontal + fix, sort newest-first
@@ -274,7 +306,7 @@ learnvulcode/
 
 ### Stack & Scope
 - Native HTML/CSS/JS, no framework/build; animasi GSAP + Flip.
-- 16 kelas + 27 CVE (urut terbaru); fokus menampilkan cara kerja + contoh, bukan gamifikasi.
+- 35 kelas (urut popularitas) + 33 CVE (urut terbaru, sampai 2025); fokus menampilkan cara kerja + contoh, bukan gamifikasi.
 - Bahasa contoh: PHP primary + tab Node/Python/Go; Smuggling & Proto JS-only; XXE/Deser tanpa Go.
 - Bahasa UI: **English**. Nama project: **LearnVulCode**.
 

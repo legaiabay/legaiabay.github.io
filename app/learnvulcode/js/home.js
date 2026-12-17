@@ -58,11 +58,35 @@ window.LVC = window.LVC || {};
     xz:         { s: 'backdoored tarball 5.6.x', m: 'IFUNC hooks RSA decrypt', o: 'sshd RCE' }
   };
 
+  /* 3-stage motifs for the newer classes (same visual language as CVE tiles) */
+  var MOTIF = {
+    nosqli:   { s: '{"pass":{"$ne":""}}', m: 'operator ≠ literal', o: 'auth bypass' },
+    ssti:     { s: '{{7*7}}', m: 'template evaluates', o: 'RCE' },
+    ldap:     { s: '*)(uid=*))(|(uid=*', m: 'filter always-true', o: 'dump' },
+    lfi:      { s: '?page=php://input', m: 'include POST body', o: 'RCE' },
+    crlf:     { s: '%0d%0aSet-Cookie:', m: 'header split', o: 'inject' },
+    jwt:      { s: 'alg=none', m: 'signature skipped', o: 'forged admin' },
+    reset:    { s: 'md5(user+time)', m: 'token guessed', o: 'takeover' },
+    crypto:   { s: 'md5(pass)', m: 'GPU crack', o: 'plaintext' },
+    juggling: { s: '"0e…" == "0e…"', m: 'loose → 0==0', o: 'bypass' },
+    privesc:  { s: 'user session → /admin', m: 'no role check', o: 'admin' },
+    clickjack:{ s: '<iframe opacity:0>', m: 'decoy click', o: 'action' },
+    misconfig:{ s: 'GET /.env', m: 'debug + dotfiles', o: 'secrets' },
+    logic:    { s: 'qty=-1', m: 'client price', o: 'credit' },
+    redos:    { s: '(a+)+ vs aaa…!', m: 'exponential backtrack', o: 'hang' },
+    secrets:  { s: 'sk_live_… in repo', m: 'git history', o: 'key leak' },
+    oauth:    { s: 'redirect_uri=evil', m: 'no state', o: 'token leak' },
+    cache:    { s: 'X-Forwarded-Host: evil', m: 'unkeyed → cached', o: 'poison' },
+    takeover: { s: 'CNAME → unclaimed', m: 'attacker claims', o: 'subdomain' }
+  };
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
   function sceneHTML(ch) {
-    if (ch.isCve) {
-      var m = CVE_SCENE[ch.id] || { s: ch.cve, m: ch.product, o: 'exploit' };
-      return '<span class="cv-src">' + m.s + '</span><span class="cv-mid">' + m.m + '</span><span class="cv-out">' + m.o + '</span>';
-    }
+    var m = ch.isCve ? (CVE_SCENE[ch.id] || { s: ch.cve, m: ch.product, o: 'exploit' }) : MOTIF[ch.id];
+    if (m) return '<span class="cv-src">' + esc(m.s) + '</span><span class="cv-mid">' + esc(m.m) + '</span><span class="cv-out">' + esc(m.o) + '</span>';
     switch (ch.id) {
       case 'sqli':
         return '<span class="sc-db">' + LVC.icons.database + '</span>' +
@@ -137,6 +161,10 @@ window.LVC = window.LVC || {};
           '<span class="co-fetch">fetch + cookies</span>' +
           '<span class="co-reflect">ACAO: evil.test ✓</span>' +
           '<span class="co-cred">credentials: true</span>';
+      case 'brute': /* wordlist scrolling + lock + cracked pop */
+        return '<span class="sc-bf-list"><i>password</i><i>123456</i><i>qwerty</i><i>admin123</i></span>' +
+          '<span class="sc-bf-lock">' + LVC.icons.lock + '</span>' +
+          '<span class="sc-bf-out">cracked</span>';
       default: return '<span class="tile-icon">' + LVC.icons[ch.icon] + '</span>';
     }
   }
